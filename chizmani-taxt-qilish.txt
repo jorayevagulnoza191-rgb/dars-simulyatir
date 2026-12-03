@@ -1,0 +1,51 @@
+CHIZMACHILIK · 8-SINF · 2-§
+MAVZU: CHIZMANI TAXT QILISH (QALAM BILAN CHIZMA CHIZISH)
+====================================================================
+
+Chizma chizish jarayoni uchta asosiy bosqichda bajariladi:
+
+--------------------------------------------------------------------
+1-BOSQICH: INGICHKA CHIZIQLAR BILAN CHIZISH
+--------------------------------------------------------------------
+1. Chizma ikki asosiy qismda (avval ingichka, keyin bostirib) chiziladi.
+   Birinchi bosqichda barcha chiziqlar qalam bilan ingichka qilib chiziladi.
+2. Shakl simmetrik bo'lgani uchun avval vertikal va gorizontal
+   simmetriya o'qlari chiziladi.
+3. Kvadrat tomoni o'lchami 40 mm ning yarmi — 20 mm o'qning ikki
+   tomoniga (chap va o'ngga) o'lchab belgilanadi.
+4. Tik (vertikal) o'qda ham markazdan yuqoriga 20 mm va pastga
+   20 mm o'lchab nuqtalar qo'yiladi.
+5. Belgilangan nuqtalardan ikkita tik chiziq va ikkita yotiq chiziq
+   o'tkazilib, tomoni 40 mm bo'lgan kvadrat hosil qilinadi.
+6. Kvadrat tayyor bo'lgach, yordamchi o'lchov belgilari olib tashlanadi.
+7. Aylananing radiusi sirkulga olinadi: Ø24 : 2 = R12 mm.
+8. Sirkul ignasi simmetriya o'qlari kesishgan markazga qo'yilib,
+   radiusi 12 mm bo'lgan aylana ingichka chiziq bilan chiziladi.
+
+--------------------------------------------------------------------
+2-BOSQICH: BOSTIRIB CHIZISH (ASOSIY YO'G'ON CHIZIQLAR)
+--------------------------------------------------------------------
+1. Ikkinchi bosqichda chizma konturlari bostirib chiqiladi.
+   Qalam qog'oz turiga qarab tanlanadi:
+   - g'adir-budur qog'ozga qattiqroq (H, 2H),
+   - silliq qog'ozga yumshoqroq (HB, B) qalam ishlatiladi.
+2. Avval aylanalar va yoylar sirkul yordamida bostiriladi.
+3. Keyin to'g'ri chiziqlar chizg'ich yordamida bostiriladi.
+   Yo'g'on chiziq avvalgi ingichka chiziqni o'rtada qoldirib chiziladi.
+4. Barcha ortiqcha yordamchi chiziqlar va belgilar o'chirg'ich bilan
+   ehtiyotkorlik bilan o'chiriladi.
+
+--------------------------------------------------------------------
+3-BOSQICH: O'LCHAMLARNI QO'YISH
+--------------------------------------------------------------------
+1. Uchinchi bosqichda chizmaga detalning haqiqiy o'lchamlari yoziladi.
+2. Kvadratning pastki tomonidan chiqarish chiziqlari ingichka qilib
+   tushiriladi (taxminan 10–12 mm).
+3. Chiqarish chiziqlari orasiga konturdan kamida 10 mm masofada
+   o'lcham chizig'i o'tkaziladi, uchlariga strelkalar qo'yiladi va
+   ustiga o'lcham soni yoziladi: □40.
+4. Aylana diametri markazdan 45° burchak ostida o'tgan o'lcham
+   chizig'i bilan ko'rsatiladi: strelkalar aylana konturiga tegadi,
+   tashqariga chiqarilgan tokchaga (polkaga) Ø24 yoziladi.
+
+NATIJA: Chizma tayyor!
