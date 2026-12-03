@@ -1,0 +1,257 @@
+<!doctype html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Video dars: Chizmani taxt qilish</title>
+<style>
+:root{--bg:#eef2f6;--card:#fff;--ink:#14202e;--muted:#55667a;--line:#d6dde6;--acc:#1f5fbf}
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink)}
+header{background:linear-gradient(135deg,#123a73,#1f5fbf);color:#fff;padding:14px 20px}
+header .k{font-size:13px;opacity:.88}
+header h1{margin:2px 0 0;font-size:clamp(19px,2.8vw,25px)}
+.wrap{max-width:1240px;margin:auto;padding:14px}
+.stages{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.stage-pill{flex:1;min-width:180px;text-align:left;border:2px solid var(--line);background:#fff;border-radius:12px;padding:8px 13px;font:600 15px inherit;color:var(--ink);transition:all .25s ease}
+.stage-pill b{display:block;font-size:12px;color:var(--muted);font-weight:700}
+.stage-pill.on{border-color:var(--acc);background:#eaf1fc}
+.stage-pill.on b{color:var(--acc)}
+.stage-pill.done{border-color:#8fc198;background:#f5fbf6}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;box-shadow:0 4px 18px rgba(20,32,46,.05)}
+canvas{display:block;width:100%;height:auto;border-radius:10px;box-shadow:0 1px 4px rgba(0,0,0,.14)}
+.teacher-bar{display:flex;align-items:center;gap:14px;margin-top:14px}
+.avatar-wrap{position:relative;width:78px;height:78px;flex-shrink:0}
+.avatar-ring{position:absolute;inset:-4px;border-radius:50%;border:2px solid rgba(31,95,191,.35);animation:pulse 1.4s infinite ease-in-out}
+.avatar-ring.paused{animation:none;opacity:0}
+@keyframes pulse{0%,100%{transform:scale(1);opacity:.75}50%{transform:scale(1.09);opacity:.2}}
+.speech-box{flex:1;position:relative;background:#f4f8fe;border:1.5px solid #c6d6ee;border-radius:14px;padding:12px 16px 10px}
+.speech-box::before{content:"";position:absolute;left:-10px;top:50%;transform:translateY(-50%);border-width:8px 10px 8px 0;border-style:solid;border-color:transparent #c6d6ee transparent transparent}
+.speech-box::after{content:"";position:absolute;left:-8px;top:50%;transform:translateY(-50%);border-width:7px 9px 7px 0;border-style:solid;border-color:transparent #f4f8fe transparent transparent}
+.speech-top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.cap{min-height:2.8em;font-size:clamp(15px,2vw,19px);font-weight:600;color:var(--ink)}
+.t{font:600 13px ui-monospace,Consolas,monospace;color:var(--muted);white-space:nowrap;padding-top:3px}
+.bar{height:5px;background:#dce5f0;border-radius:3px;overflow:hidden;margin-top:8px}
+.bar i{display:block;height:100%;width:0;background:var(--acc);transition:width .08s linear}
+@media(max-width:600px){
+  .teacher-bar{gap:10px}
+  .avatar-wrap{width:62px;height:62px}
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="k">Chizmachilik · 8-sinf · 2-§ · Video dars</div>
+  <h1>Chizmani taxt qilish: qalam bilan chizma chizish</h1>
+</header>
+<div class="wrap">
+  <div class="stages" id="stages"></div>
+  <div class="card">
+    <canvas id="cv" aria-label="Chapda chizma chizilmoqda, oʻngda keyingi bosqichning surati"></canvas>
+    <div class="teacher-bar">
+      <div class="avatar-wrap">
+        <div class="avatar-ring" id="ring"></div>
+        <svg viewBox="0 0 100 100" width="100%" height="100%" aria-hidden="true">
+          <circle cx="50" cy="50" r="47" fill="#eaf1fc" stroke="#1f5fbf" stroke-width="3"/>
+          <path d="M18 90 C18 70, 82 70, 82 90 Z" fill="#1c3f75"/>
+          <polygon points="40,72 60,72 50,87" fill="#ffffff"/>
+          <rect x="43" y="59" width="14" height="15" rx="4" fill="#f2c8ae"/>
+          <ellipse cx="50" cy="40" rx="23" ry="24" fill="#3a241c"/>
+          <circle cx="50" cy="21" r="11" fill="#3a241c"/>
+          <ellipse cx="50" cy="44" rx="17" ry="19" fill="#f7d3ba"/>
+          <path d="M33 41 Q50 28 67 41 Q65 25 50 25 Q35 25 33 41 Z" fill="#3a241c"/>
+          <rect x="37" y="39" width="10" height="7" rx="2.5" fill="none" stroke="#283241" stroke-width="1.8"/>
+          <rect x="53" y="39" width="10" height="7" rx="2.5" fill="none" stroke="#283241" stroke-width="1.8"/>
+          <line x1="47" y1="42" x2="53" y2="42" stroke="#283241" stroke-width="1.8"/>
+          <circle cx="42" cy="42.5" r="1.6" fill="#1e1e23"/>
+          <circle cx="58" cy="42.5" r="1.6" fill="#1e1e23"/>
+          <ellipse id="mouth" cx="50" cy="53" rx="4.5" ry="2.2" fill="#b9444a"/>
+        </svg>
+      </div>
+      <div class="speech-box">
+        <div class="speech-top">
+          <div class="cap" id="cap"></div>
+          <span class="t" id="tm">0:00 / 1:06</span>
+        </div>
+        <div class="bar"><i id="prog"></i></div>
+      </div>
+    </div>
+  </div>
+</div>
+<script>
+{
+/* ---------- sozlamalar (mm) ---------- */
+const W=100,H=100,C=[50,50],A=20,R=12,E=7,SW=214,SH=128,PL=[3,20],PR=[111,20];
+const GRAF="rgba(52,56,66,.55)", DARK="#1b1d22", DIM="#1b1d22", BLUE="#1f5fbf", RED="#c2352e";
+const STG=[
+ {n:"1-bosqich",t:"Ingichka chiziqlar"},
+ {n:"2-bosqich",t:"Bostirib chizish"},
+ {n:"3-bosqich",t:"Oʻlchamlarni qoʻyish"}];
+
+/* ---------- amallar ---------- */
+const L=(st,a,b,s,cap,dur)=>({st,k:"l",a,b,s,cap,dur:dur||Math.hypot(b[0]-a[0],b[1]-a[1])/30+0.4});
+const ARC=(st,c,r,s,cap,dur)=>({st,k:"a",c,r,s,cap,dur:dur||2.6});
+const FX=(st,draw,cap,dur)=>({st,k:"f",draw,cap,dur:dur||1.2});
+const ER=(st,path,cap,dur)=>({st,k:"e",path,cap,dur:dur||3});
+const WAIT=(st,cap,dur)=>({st,k:"w",cap,dur:dur||2});
+const x0=C[0]-A,x1=C[0]+A,y0=C[1]-A,y1=C[1]+A;
+
+const OPS=[
+ WAIT(0,"Chizma ikki bosqichda chiziladi. Birinchi bosqichda chiziqlar qalam bilan ingichka qilib chiziladi.",3),
+ L(0,[C[0],y0-E],[C[0],y1+E],"axis","Shakl simmetrik: avval simmetriya oʻqlari chiziladi."),
+ L(0,[x0-E,C[1]],[x1+E,C[1]],"axis","Shakl simmetrik: avval simmetriya oʻqlari chiziladi."),
+ Object.assign(FX(0,(g,X)=>{dot(g,X,[x0,C[1]]);dot(g,X,[x1,C[1]]);lbl(g,X,"20",(C[0]+x0)/2,C[1]-2.2);lbl(g,X,"20",(C[0]+x1)/2,C[1]-2.2);},"Oʻlcham 40 mm ning yarmi — 20 mm oʻqning ikki tomoniga oʻlchab qoʻyiladi.",2.6),{id:"mh"}),
+ Object.assign(FX(0,(g,X)=>{dot(g,X,[C[0],y0]);dot(g,X,[C[0],y1]);lbl(g,X,"20",C[0]+3.4,(C[1]+y0)/2+1.2);lbl(g,X,"20",C[0]+3.4,(C[1]+y1)/2+1.2);},"Tik oʻqda ham yuqoriga 20 mm, pastga 20 mm oʻlchanadi.",2.6),{id:"mv"}),
+ L(0,[x0,y0-E],[x0,y1+E],"thin","Belgilangan nuqtalardan ikkita tik chiziq oʻtkaziladi…"),
+ Object.assign(L(0,[x1,y0-E],[x1,y1+E],"thin","Belgilangan nuqtalardan ikkita tik chiziq oʻtkaziladi…"),{id:"vl"}),
+ L(0,[x0-E,y0],[x1+E,y0],"thin","…va ikkita yotiq chiziq: kvadrat hosil boʻladi."),
+ Object.assign(L(0,[x0-E,y1],[x1+E,y1],"thin","…va ikkita yotiq chiziq: kvadrat hosil boʻladi."),{id:"hl"}),
+ WAIT(0,"Kvadrat tayyor. Yordamchi belgilar endi kerak emas — ular yoʻqoladi.",1.6),
+ Object.assign(FX(0,(g,X)=>{g.strokeStyle=BLUE;g.fillStyle=BLUE;g.lineWidth=1.2;g.setLineDash([]);const e=[C[0]+R*0.7071,C[1]-R*0.7071];
+   g.beginPath();g.moveTo(X(C[0]),X(C[1]));g.lineTo(X(e[0]),X(e[1]));g.stroke();dot(g,X,C);dot(g,X,e);
+   g.font=`600 ${Math.max(11,X(3.6))}px system-ui,sans-serif`;g.textAlign="left";g.textBaseline="alphabetic";g.fillText("R12",X(e[0]+1.2),X(e[1]-1.2));},"Aylananing radiusi sirkulga olinadi: Ø24 : 2 = R12 mm.",2.6),{id:"rad"}),
+ Object.assign(ARC(0,C,R,"thin","Aylana sirkul bilan chiziladi: igna markazda, radius 12 mm.",3),{id:"arc"}),
+ WAIT(0,"Aylana tayyor. Radius belgisi yoʻqoladi; oʻlchamlar 3-bosqichda qoʻyiladi.",1.6),
+ WAIT(0,"Birinchi bosqich tugadi: hamma chiziqlar ingichka.",2),
+ WAIT(1,"Ikkinchi bosqich: chizma bostiriladi. Qalam qogʻozga qarab tanlanadi: gʻadir-budur qogʻozga qattiqroq, silliq qogʻozga yumshoqroq.",3.5),
+ ARC(1,C,R,"thick","Avval aylanalar va yoylar bostiriladi.",3),
+ L(1,[x0,y0],[x1,y0],"thick","Keyin toʻgʻri chiziqlar. Yoʻgʻon chiziq ingichka chiziqni oʻrtada qoldirib chiziladi."),
+ L(1,[x1,y0],[x1,y1],"thick","Keyin toʻgʻri chiziqlar. Yoʻgʻon chiziq ingichka chiziqni oʻrtada qoldirib chiziladi."),
+ L(1,[x1,y1],[x0,y1],"thick","Keyin toʻgʻri chiziqlar. Yoʻgʻon chiziq ingichka chiziqni oʻrtada qoldirib chiziladi."),
+ L(1,[x0,y1],[x0,y0],"thick","Keyin toʻgʻri chiziqlar. Yoʻgʻon chiziq ingichka chiziqni oʻrtada qoldirib chiziladi."),
+ ER(1,[[x0-5,y0],[x0,y0-5],[x1,y0-5],[x1+5,y0],[x1+5,y1],[x1,y1+5],[x0,y1+5],[x0-5,y1],[x0-5,y0],[C[0]-14,C[1]-3],[C[0]+14,C[1]+3]],"Ortiqcha chiziqlar va belgilar oʻchiriladi.",3.4),
+ WAIT(1,"Ikkinchi bosqich tugadi: chizma bostirildi.",2),
+ WAIT(2,"Uchinchi bosqich: oʻlchamlar qoʻyiladi. Chizmaga detalning haqiqiy oʻlchamlari yoziladi.",3),
+ L(2,[x0,y1+1.5],[x0,y1+12],"dim","Chiqarish chiziqlari ingichka chiziladi."),
+ L(2,[x1,y1+1.5],[x1,y1+12],"dim","Chiqarish chiziqlari ingichka chiziladi."),
+ L(2,[x0,y1+10],[x1,y1+10],"dim","Oʻlcham chizigʻi chiqarish chiziqlari orasida…"),
+ FX(2,(g,X)=>{arrow(g,X,[x0,y1+10],[1,0]);arrow(g,X,[x1,y1+10],[-1,0]);txt(g,X,"□40",C[0],y1+8,4.2);},"…strelkalar va oʻlcham soni: □40.",2),
+ L(2,[C[0]-R*0.7071,C[1]+R*0.7071],[C[0]+R*0.7071+11,C[1]-R*0.7071-11],"dim","Aylana diametri markazdan oʻtgan chiziq bilan koʻrsatiladi…"),
+ L(2,[C[0]+R*0.7071+11,C[1]-R*0.7071-11],[C[0]+R*0.7071+22,C[1]-R*0.7071-11],"dim","Aylana diametri markazdan oʻtgan chiziq bilan koʻrsatiladi…"),
+ FX(2,(g,X)=>{const d=R*0.7071;arrow(g,X,[C[0]-d,C[1]+d],[-0.7071,0.7071]);arrow(g,X,[C[0]+d,C[1]-d],[0.7071,-0.7071]);txt(g,X,"Ø24",C[0]+d+16.5,C[1]-d-13.2,4.2);},"…strelkalar aylanaga tegadi, polkaga Ø24 yoziladi.",2),
+ WAIT(2,"Chizma tayyor!",3)];
+
+let tot=0;OPS.forEach(o=>{o.t0=tot;tot+=o.dur;});
+const byId=id=>OPS.find(o=>o.id===id),endOf=id=>{const o=byId(id);return o.t0+o.dur;};
+byId("mh").end=endOf("vl");byId("mv").end=endOf("hl");byId("rad").end=endOf("arc");
+const stageStart=s=>OPS.find(o=>o.st===s).t0, stageEnd=s=>{const l=OPS.filter(o=>o.st===s).pop();return l.t0+l.dur;};
+
+/* ---------- chizish yordamchilari ---------- */
+const lerp=(a,b,f)=>[a[0]+(b[0]-a[0])*f,a[1]+(b[1]-a[1])*f];
+function style(g,s,X){g.setLineDash([]);g.lineCap="round";g.lineJoin="round";
+  if(s==="thick"){g.strokeStyle=DARK;g.lineWidth=Math.max(2.4,X(0.85));}
+  else if(s==="axis"){g.strokeStyle=GRAF;g.lineWidth=Math.max(1,X(0.28));g.setLineDash([X(6),X(1.4),X(0.8),X(1.4)]);g.lineCap="butt";}
+  else if(s==="dim"){g.strokeStyle=DIM;g.lineWidth=Math.max(1,X(0.25));}
+  else{g.strokeStyle=GRAF;g.lineWidth=Math.max(1,X(0.28));}}
+function dot(g,X,p){g.fillStyle=BLUE;g.beginPath();g.arc(X(p[0]),X(p[1]),Math.max(3,X(0.9)),0,7);g.fill();}
+function lbl(g,X,t,x,y){g.font=`600 ${Math.max(11,X(3.4))}px system-ui,sans-serif`;g.fillStyle=BLUE;g.textAlign="center";g.textBaseline="alphabetic";g.fillText(t,X(x),X(y));}
+function txt(g,X,t,x,y,fs,col=DIM){g.font=`italic 600 ${Math.max(11,X(fs))}px system-ui,sans-serif`;g.fillStyle=col;g.textAlign="center";g.textBaseline="alphabetic";g.fillText(t,X(x),X(y));}
+function arrow(g,X,p,u){g.fillStyle=DIM;g.beginPath();g.moveTo(X(p[0]),X(p[1]));g.lineTo(X(p[0]+u[0]*3-u[1]*0.8),X(p[1]+u[1]*3+u[0]*0.8));g.lineTo(X(p[0]+u[0]*3+u[1]*0.8),X(p[1]+u[1]*3-u[0]*0.8));g.closePath();g.fill();}
+
+/* qogʻoz yuzasi */
+const PC={};
+function makePaper(w,h){const c=document.createElement("canvas");c.width=w;c.height=h;const g=c.getContext("2d");
+  const gr=g.createLinearGradient(0,0,w,h);gr.addColorStop(0,"#fdfbf4");gr.addColorStop(1,"#f6f1e3");g.fillStyle=gr;g.fillRect(0,0,w,h);
+  let sd=7;const rnd=()=>{sd=(sd*16807)%2147483647;return sd/2147483647;};
+  for(let i=0;i<w*h/90;i++){g.fillStyle=`rgba(120,105,70,${0.03+rnd()*0.05})`;g.fillRect(rnd()*w,rnd()*h,1,1);}
+  g.strokeStyle="rgba(150,135,100,.07)";g.lineWidth=1;for(let i=0;i<w*h/2600;i++){const x=rnd()*w,y=rnd()*h,a=rnd()*Math.PI,l=4+rnd()*10;g.beginPath();g.moveTo(x,y);g.lineTo(x+Math.cos(a)*l,y+Math.sin(a)*l);g.stroke();}
+  return c;}
+function fit(cv){const w=cv.clientWidth||400,h=Math.round(w*SH/SW),d=Math.min(devicePixelRatio||1,2);
+  if(cv.width!==Math.round(w*d)){cv.width=Math.round(w*d);cv.height=Math.round(h*d);}
+  const g=cv.getContext("2d");g.setTransform(1,0,0,1,0,0);
+  const key=cv.width+"x"+cv.height;if(!PC[key])PC[key]=makePaper(cv.width,cv.height);g.drawImage(PC[key],0,0);
+  g.setTransform(d,0,0,d,0,0);return [g,w/SW];}
+
+/* ---------- holatni chizish ---------- */
+function render(g,s,T,showTools){const X=v=>v*s;let tool=null;
+  let er=0;OPS.forEach(o=>{if(o.k==="e")er=Math.max(er,Math.max(0,Math.min(1,(T-o.t0)/o.dur)));});
+  for(const o of OPS){const f=Math.max(0,Math.min(1,(T-o.t0)/o.dur));if(f<=0)break;
+    const construct=o.st===0&&o.s!=="axis";const al=construct?1-er:1;if(al<=0&&o.k!=="e")continue;g.globalAlpha=al;
+    if(o.k==="l"){style(g,o.s,X);g.globalAlpha=al;const e=lerp(o.a,o.b,f);g.beginPath();g.moveTo(X(o.a[0]),X(o.a[1]));g.lineTo(X(e[0]),X(e[1]));g.stroke();if(f<1)tool={k:"r",o,e};}
+    else if(o.k==="a"){style(g,o.s,X);g.globalAlpha=al;const a1=-Math.PI/2+2*Math.PI*f;g.beginPath();g.arc(X(o.c[0]),X(o.c[1]),X(o.r),-Math.PI/2,a1);g.stroke();if(f<1)tool={k:"s",o,a:a1};}
+    else if(o.k==="f"){let a=al*Math.min(1,f*2);if(o.end!=null)a*=1-Math.max(0,Math.min(1,(T-o.end)/0.8));if(a>0){g.globalAlpha=a;o.draw(g,X,s);}}
+    else if(o.k==="e"&&f<1)tool={k:"e",o,f};
+    g.globalAlpha=1;}
+  if(showTools&&tool)drawTool(g,X,tool);}
+
+function drawTool(g,X,t){g.setLineDash([]);g.globalAlpha=1;
+  if(t.k==="r"){const o=t.o,ang=Math.atan2(o.b[1]-o.a[1],o.b[0]-o.a[0]),L=Math.hypot(o.b[0]-o.a[0],o.b[1]-o.a[1]);g.save();g.translate(X(o.a[0]),X(o.a[1]));g.rotate(ang);
+    g.fillStyle="rgba(240,180,60,.32)";g.strokeStyle="rgba(150,100,10,.8)";g.lineWidth=1;g.fillRect(-X(4),X(0.5),X(L+8),X(7));g.strokeRect(-X(4),X(0.5),X(L+8),X(7));
+    for(let m=0;m<=L+3;m+=1){g.beginPath();g.moveTo(X(m),X(0.5));g.lineTo(X(m),X(m%10===0?3:m%5===0?2.2:1.3));g.stroke();}g.restore();pencil(g,X,t.e);}
+  else if(t.k==="s"){const o=t.o,p=[o.c[0]+o.r*Math.cos(t.a),o.c[1]+o.r*Math.sin(t.a)],h=[(o.c[0]+p[0])/2,Math.min(o.c[1],p[1])-18];
+    g.strokeStyle="#5c6b85";g.lineWidth=Math.max(3,X(1));g.lineCap="round";g.beginPath();g.moveTo(X(o.c[0]),X(o.c[1]));g.lineTo(X(h[0]),X(h[1]));g.lineTo(X(p[0]),X(p[1]));g.stroke();
+    g.strokeStyle="#37474f";g.lineWidth=Math.max(4,X(1.4));g.beginPath();g.moveTo(X(h[0]),X(h[1]));g.lineTo(X(h[0]),X(h[1]-5));g.stroke();g.fillStyle=RED;g.beginPath();g.arc(X(h[0]),X(h[1]),Math.max(4,X(1.5)),0,7);g.fill();}
+  else{const P=t.o.path,n=P.length-1,q=t.f*n,i=Math.min(n-1,Math.floor(q)),p=lerp(P[i],P[i+1],q-i);g.save();g.translate(X(p[0]),X(p[1])+Math.sin(performance.now()/25)*1.5);g.rotate(-0.35);
+    g.fillStyle="#f48fb1";g.strokeStyle="#ad1457";g.lineWidth=1.6;g.beginPath();g.roundRect(-16,-8,17,16,3);g.fill();g.stroke();g.fillStyle="#1e88e5";g.strokeStyle="#0d47a1";g.beginPath();g.roundRect(1,-8,14,16,3);g.fill();g.stroke();g.restore();}}
+
+function pencil(g,X,p){g.save();g.translate(X(p[0]),X(p[1]));g.rotate(-0.6);g.fillStyle="#e2a23b";g.strokeStyle="#7a5210";g.lineWidth=1;g.beginPath();g.moveTo(0,0);g.lineTo(7,-3.2);g.lineTo(42,-3.2);g.lineTo(42,3.2);g.lineTo(7,3.2);g.closePath();g.fill();g.stroke();g.fillStyle="#333";g.beginPath();g.moveTo(0,0);g.lineTo(3,-1.4);g.lineTo(3,1.4);g.closePath();g.fill();g.restore();}
+
+/* ---------- avtomatik video ijro (tugmasiz) ---------- */
+const cv=document.getElementById("cv");
+const mouth=document.getElementById("mouth");
+const ring=document.getElementById("ring");
+const PN=[["1-bosqich","ingichka chiziqlar"],["2-bosqich","bostirib chizish"],["3-bosqich","oʻlchamlar qoʻyilgan"],["Natija","tayyor chizma"]];
+
+function panel(g,s,o,TT,tools,head,sub,live){const X=v=>v*s;
+  g.save();g.translate(X(o[0]),X(o[1]));
+  g.fillStyle="rgba(255,255,255,.35)";g.strokeStyle=live?"rgba(31,95,191,.55)":"rgba(120,130,150,.35)";g.lineWidth=live?2:1.2;g.beginPath();g.roundRect(0,0,X(W),X(H),10);g.fill();g.stroke();
+  g.beginPath();g.rect(0,0,X(W),X(H));g.clip();render(g,s,TT,tools);g.restore();
+  g.textAlign="center";g.textBaseline="alphabetic";g.fillStyle=BLUE;g.font=`700 ${Math.max(9,X(5))}px system-ui,sans-serif`;g.fillText(head,X(o[0]+W/2),X(o[1]-8));
+  g.fillStyle="#55667a";g.font=`500 ${Math.max(7,X(3.6))}px system-ui,sans-serif`;g.fillText(sub,X(o[0]+W/2),X(o[1]-2.5));}
+
+let T=0,last=performance.now();
+const stageAt=t=>{for(let s=2;s>=0;s--)if(t>=stageStart(s)-1e-6)return s;return 0;};
+
+STG.forEach(s=>{
+  const d=document.createElement("div");
+  d.className="stage-pill";
+  d.innerHTML=`<b>${s.n}</b>${s.t}`;
+  document.getElementById("stages").append(d);
+});
+
+function draw(){
+  const st=stageAt(T);
+  const [g,s]=fit(cv),X=v=>v*s;
+  panel(g,s,PL,T,true,PN[st][0],PN[st][1]+" — chizilmoqda",true);
+  panel(g,s,PR,st<2?stageEnd(st+1):tot,false,PN[st+1][0],PN[st+1][1],false);
+
+  const ay=PL[1]+H/2;
+  g.strokeStyle=BLUE;g.fillStyle=BLUE;g.lineWidth=Math.max(2,X(0.6));g.setLineDash([]);
+  g.beginPath();g.moveTo(X(PL[0]+W+1),X(ay));g.lineTo(X(PR[0]-3),X(ay));g.stroke();
+  g.beginPath();g.moveTo(X(PR[0]-1),X(ay));g.lineTo(X(PR[0]-4),X(ay-1.6));g.lineTo(X(PR[0]-4),X(ay+1.6));g.closePath();g.fill();
+
+  const op=OPS.find(o=>T>=o.t0&&T<o.t0+o.dur)||OPS[OPS.length-1];
+  document.getElementById("cap").textContent=op.cap;
+  document.getElementById("prog").style.width=(T/tot*100)+"%";
+
+  const f=x=>`${Math.floor(x/60)}:${String(Math.floor(x%60)).padStart(2,"0")}`;
+  document.getElementById("tm").textContent=`${f(T)} / ${f(tot)}`;
+
+  document.querySelectorAll(".stage-pill").forEach((b,i)=>{
+    b.classList.toggle("on",i===st);
+    b.classList.toggle("done",T>=stageEnd(i)-1e-6&&i!==st);
+  });
+
+  // O'qituvchi lab harakati (gapirayotgandek animatsiya)
+  const speaking = T < tot - 2.2;
+  ring.classList.toggle("paused", !speaking);
+  const ry = speaking ? (1.6 + Math.abs(Math.sin(T * 13)) * 2.6) : 1.3;
+  mouth.setAttribute("ry", ry.toFixed(2));
+}
+
+function loop(now){
+  const dt = Math.min(0.06, (now - last) / 1000);
+  last = now;
+  T += dt;
+  if(T > tot + 1.5) T = 0; // tugagach avtomatik boshidan qayta boshlanadi
+  draw();
+  requestAnimationFrame(loop);
+}
+
+addEventListener("resize",draw);
+draw();
+requestAnimationFrame(loop);
+}
+</script>
+</body>
+</html>
