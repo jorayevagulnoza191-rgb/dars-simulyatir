@@ -1,0 +1,730 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Chizmani taxt qilish — A4 listda bajarish</title>
+<style>
+  :root {
+    --bg: #eef2f6;
+    --card: #ffffff;
+    --ink: #14202e;
+    --muted: #526377;
+    --line: #d5dde7;
+    --acc: #1b56b3;
+    --acc-soft: #eaf1fc;
+    --ok: #1f7a3f;
+    --ok-soft: #edf8f0;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+  }
+  header {
+    background: linear-gradient(135deg, #10356b, #1b56b3);
+    color: #fff;
+    padding: 14px 20px;
+  }
+  header .sub {
+    font-size: 13px;
+    opacity: 0.9;
+  }
+  header h1 {
+    margin: 2px 0 0;
+    font-size: clamp(18px, 2.6vw, 24px);
+    font-weight: 700;
+  }
+  .wrap {
+    max-width: 1180px;
+    margin: 0 auto;
+    padding: 14px;
+  }
+  .main-grid {
+    display: grid;
+    grid-template-columns: 1.55fr 1fr;
+    gap: 14px;
+    align-items: stretch;
+  }
+  @media (max-width: 860px) {
+    .main-grid { grid-template-columns: 1fr; }
+  }
+  .card {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    padding: 14px;
+    box-shadow: 0 4px 16px rgba(16, 32, 56, 0.05);
+  }
+  .sheet-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--line);
+  }
+  .sheet-head b {
+    font-size: 15px;
+    color: var(--acc);
+  }
+  .sheet-head span {
+    font-size: 13px;
+    color: var(--muted);
+    font-weight: 600;
+  }
+  .canvas-box {
+    width: 100%;
+    aspect-ratio: 297 / 210;
+    border-radius: 10px;
+    border: 1px solid #d9d2c0;
+    background: #fcf9f0;
+    overflow: hidden;
+  }
+  canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+  .checklist-title {
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--ink);
+    margin: 0 0 10px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--line);
+  }
+  .step-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .step-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 9px 11px;
+    border-radius: 10px;
+    border: 1.5px solid var(--line);
+    background: #fff;
+    transition: all 0.25s ease;
+  }
+  .step-item.active {
+    border-color: var(--acc);
+    background: var(--acc-soft);
+    box-shadow: 0 2px 8px rgba(27, 86, 179, 0.12);
+  }
+  .step-item.done {
+    border-color: #a3d4b2;
+    background: var(--ok-soft);
+  }
+  .step-num {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: #e2e8f0;
+    color: var(--ink);
+    font-size: 12px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+  .step-item.active .step-num {
+    background: var(--acc);
+    color: #fff;
+  }
+  .step-item.done .step-num {
+    background: var(--ok);
+    color: #fff;
+  }
+  .step-body b {
+    display: block;
+    font-size: 13.5px;
+    color: var(--ink);
+    margin-bottom: 2px;
+  }
+  .step-body span {
+    display: block;
+    font-size: 12.5px;
+    color: var(--muted);
+    line-height: 1.35;
+  }
+  .caption-panel {
+    margin-top: 14px;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    padding: 14px 18px;
+    box-shadow: 0 4px 16px rgba(16, 32, 56, 0.05);
+  }
+  .caption-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 6px;
+  }
+  .caption-label {
+    font-size: 12.5px;
+    font-weight: 700;
+    color: var(--acc);
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+  }
+  .timer {
+    font: 600 13px ui-monospace, Consolas, monospace;
+    color: var(--muted);
+  }
+  .caption-text {
+    font-size: clamp(15px, 2vw, 18px);
+    font-weight: 600;
+    color: var(--ink);
+    min-height: 2.2em;
+  }
+  .progress-track {
+    height: 6px;
+    background: #dfe6ef;
+    border-radius: 3px;
+    overflow: hidden;
+    margin-top: 10px;
+  }
+  .progress-fill {
+    height: 100%;
+    width: 0%;
+    background: var(--acc);
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="sub">Chizmachilik · 8-sinf · 2-§ · Video dars</div>
+  <h1>Chizmani taxt qilish: A4 formatli chizma qogʻozida (listda) bajarish</h1>
+</header>
+
+<div class="wrap">
+  <div class="main-grid">
+    <div class="card">
+      <div class="sheet-head">
+        <b id="stageBadge">1-bosqich: Ingichka chiziqlar</b>
+        <span>A4 chizma listi (210 × 297 mm)</span>
+      </div>
+      <div class="canvas-box">
+        <canvas id="cv" width="1485" height="1050"></canvas>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2 class="checklist-title">Listda bajarish ketma-ketligi</h2>
+      <ul class="step-list" id="stepList"></ul>
+    </div>
+  </div>
+
+  <div class="caption-panel">
+    <div class="caption-header">
+      <span class="caption-label">Bosqich izohi</span>
+      <span class="timer" id="timer">0:00 / 0:54</span>
+    </div>
+    <div class="caption-text" id="caption">Avval A4 formatli chizma listiga ramka (chapdan 20 mm, boshqa tomonlardan 5 mm) va 2.3-chizma boʻyicha asosiy yozuv (145 × 22 mm) chiziladi.</div>
+    <div class="progress-track"><div class="progress-fill" id="progress"></div></div>
+  </div>
+</div>
+
+<script>
+window.addEventListener("DOMContentLoaded", function () {
+  var cv = document.getElementById("cv");
+  var ctx = cv.getContext("2d");
+  var captionEl = document.getElementById("caption");
+  var timerEl = document.getElementById("timer");
+  var progressEl = document.getElementById("progress");
+  var stageBadge = document.getElementById("stageBadge");
+  var stepListEl = document.getElementById("stepList");
+
+  var CHECKLIST = [
+    { title: "1. Listni tayyorlash (ramka va asosiy yozuv)", desc: "Chapdan 20 mm, uch tomondan 5 mm hoshiya; oʻng pastda 145×22 mm burchak shtampi." },
+    { title: "2. Simmetriya oʻqlarini oʻtkazish", desc: "List markazida gorizontal va vertikal shtrix-punktir oʻqlar chiziladi." },
+    { title: "3. Kvadrat tomonlarini oʻlchash (40 mm)", desc: "Markazdan ikki tomonga 20 mm dan oʻlchab, ingichka chiziqlar bilan kvadrat yasaladi." },
+    { title: "4. Ichki aylanani chizish (Ø24 → R12)", desc: "Sirkul ignasi markazga qoʻyilib, R12 mm radiusda ingichka aylana chiziladi." },
+    { title: "5. Aylana konturini bostirish", desc: "Sirkul bilan avval aylana asosiy yoʻgʻon chiziq bilan bostirib chiqiladi." },
+    { title: "6. Kvadrat tomonlarini bostirish", desc: "Chizgʻich yordamida kvadrat tomonlari yoʻgʻon tutash chiziq bilan bostiriladi." },
+    { title: "7. Ortiqcha chiziqlarni oʻchirish", desc: "Tashqariga chiqib ketgan yordamchi ingichka chiziqlar oʻchirgʻichda tozalanadi." },
+    { title: "8. Oʻlchamlarni qoʻyish (□40 va Ø24)", desc: "Chiqarish va oʻlcham chiziqlari, strelkalar hamda oʻlcham sonlari yoziladi." }
+  ];
+
+  for (var idx = 0; idx < CHECKLIST.length; idx++) {
+    var item = CHECKLIST[idx];
+    var li = document.createElement("li");
+    li.className = "step-item";
+    li.id = "step-" + idx;
+    li.innerHTML = '<div class="step-num">' + (idx + 1) + '</div><div class="step-body"><b>' + item.title + '</b><span>' + item.desc + '</span></div>';
+    stepListEl.appendChild(li);
+  }
+
+  var VW = 297, VH = 210;
+  var FX0 = 20, FY0 = 5, FX1 = 292, FY1 = 205;
+  var CX = 152, CY = 92;
+  var HALF = 34;
+  var RAD = 20;
+  var EXT = 9;
+  var x0 = CX - HALF, x1 = CX + HALF, y0 = CY - HALF, y1 = CY + HALF;
+
+  var OPS = [
+    { step: 0, st: 0, k: "frame", dur: 3.4, cap: "Avval A4 formatli chizma listiga ramka (chapdan 20 mm, boshqa tomonlardan 5 mm) va 2.3-chizma boʻyicha asosiy yozuv (145 × 22 mm) chiziladi." },
+    { step: 1, st: 0, k: "line", a: [CX, y0 - EXT], b: [CX, y1 + EXT], style: "axis", dur: 2.2, cap: "Shakl simmetrik boʻlgani uchun avval tik simmetriya oʻqi chiziladi." },
+    { step: 1, st: 0, k: "line", a: [x0 - EXT, CY], b: [x1 + EXT, CY], style: "axis", dur: 2.2, cap: "Keyin gorizontal simmetriya oʻqi shtrix-punktir chiziq bilan oʻtkaziladi." },
+    { step: 2, st: 0, k: "marks", dur: 2.8, cap: "Kvadrat tomoni 40 mm ning yarmi — 20 mm dan markazdan toʻrt tomonga oʻlchab belgilanadi." },
+    { step: 2, st: 0, k: "line", a: [x0, y0 - EXT], b: [x0, y1 + EXT], style: "thin", dur: 1.8, cap: "Belgilangan nuqtalardan ingichka qalam bilan chap va oʻng tik chiziqlar oʻtkaziladi." },
+    { step: 2, st: 0, k: "line", a: [x1, y0 - EXT], b: [x1, y1 + EXT], style: "thin", dur: 1.8, cap: "Belgilangan nuqtalardan ingichka qalam bilan chap va oʻng tik chiziqlar oʻtkaziladi." },
+    { step: 2, st: 0, k: "line", a: [x0 - EXT, y0], b: [x1 + EXT, y0], style: "thin", dur: 1.8, cap: "Yuqori va pastki yotiq ingichka chiziqlar oʻtkazilib, kvadrat hosil qilinadi." },
+    { step: 2, st: 0, k: "line", a: [x0 - EXT, y1], b: [x1 + EXT, y1], style: "thin", dur: 1.8, cap: "Yuqori va pastki yotiq ingichka chiziqlar oʻtkazilib, kvadrat hosil qilinadi." },
+    { step: 3, st: 0, k: "rad", dur: 2.4, cap: "Ichki aylana diametri Ø24 mm, demak sirkulga radius R12 mm oʻlchab olinadi." },
+    { step: 3, st: 0, k: "arc", c: [CX, CY], r: RAD, style: "thin", dur: 3.0, cap: "Sirkul ignasi simmetriya oʻqlari kesishgan markazga qoʻyilib, aylana ingichka chiziladi." },
+    { step: 4, st: 1, k: "arc", c: [CX, CY], r: RAD, style: "thick", dur: 3.2, cap: "2-bosqich (bostirib chizish): avval sirkul yordamida aylana yoʻgʻon chiziq bilan bostiriladi." },
+    { step: 5, st: 1, k: "line", a: [x0, y0], b: [x1, y0], style: "thick", dur: 1.6, cap: "Keyin chizgʻich bilan kvadratning yuqori va oʻng tomonlari yoʻgʻon tutash chiziq bilan bostiriladi." },
+    { step: 5, st: 1, k: "line", a: [x1, y0], b: [x1, y1], style: "thick", dur: 1.6, cap: "Keyin chizgʻich bilan kvadratning yuqori va oʻng tomonlari yoʻgʻon tutash chiziq bilan bostiriladi." },
+    { step: 5, st: 1, k: "line", a: [x1, y1], b: [x0, y1], style: "thick", dur: 1.6, cap: "Kvadratning pastki va chap tomonlari ham avvalgi ingichka chiziq ustidan bostirib chiqiladi." },
+    { step: 5, st: 1, k: "line", a: [x0, y1], b: [x0, y0], style: "thick", dur: 1.6, cap: "Kvadratning pastki va chap tomonlari ham avvalgi ingichka chiziq ustidan bostirib chiqiladi." },
+    { step: 6, st: 1, k: "erase", dur: 3.2, cap: "Ortiqcha chiqib turgan yordamchi ingichka chiziqlar oʻchirgʻich bilan ehtiyotkorlik bilan oʻchiriladi." },
+    { step: 7, st: 2, k: "line", a: [x0, y1 + 1], b: [x0, y1 + 15], style: "dim", dur: 1.4, cap: "3-bosqich (oʻlcham qoʻyish): kvadrat pastidan ingichka chiqarish chiziqlari tushiriladi." },
+    { step: 7, st: 2, k: "line", a: [x1, y1 + 1], b: [x1, y1 + 15], style: "dim", dur: 1.4, cap: "3-bosqich (oʻlcham qoʻyish): kvadrat pastidan ingichka chiqarish chiziqlari tushiriladi." },
+    { step: 7, st: 2, k: "line", a: [x0, y1 + 12], b: [x1, y1 + 12], style: "dim", dur: 1.6, cap: "Chiqarish chiziqlari orasiga oʻlcham chizigʻi oʻtkaziladi." },
+    { step: 7, st: 2, k: "dim_sq", dur: 2.2, cap: "Oʻlcham chizigʻi uchlariga strelkalar qoʻyilib, ustiga □40 deb yoziladi." },
+    { step: 7, st: 2, k: "dim_dia", dur: 3.2, cap: "Aylana diametri 45° burchak ostida koʻrsatilib, tokchaga Ø24 yoziladi. Chizma tayyor!" },
+    { step: 7, st: 2, k: "wait", dur: 3.5, cap: "Chizma A4 listda barcha qoidalar asosida taxt qilindi!" }
+  ];
+
+  var totalDur = 0;
+  for (var i = 0; i < OPS.length; i++) {
+    OPS[i].t0 = totalDur;
+    totalDur += OPS[i].dur;
+  }
+
+  function lerp(a, b, f) {
+    return [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f];
+  }
+
+  function drawRoundRect(g, x, y, w, h, r) {
+    g.beginPath();
+    g.moveTo(x + r, y);
+    g.lineTo(x + w - r, y);
+    g.quadraticCurveTo(x + w, y, x + w, y + r);
+    g.lineTo(x + w, y + h - r);
+    g.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+    g.lineTo(x + r, y + h);
+    g.quadraticCurveTo(x, y + h, x, y + h - r);
+    g.lineTo(x, y + r);
+    g.quadraticCurveTo(x, y, x + r, y);
+    g.closePath();
+  }
+
+  // 8-sinf Chizmachilik darsligidagi 2.3-chizma (a va b) bo'yicha aniq o'lchamli asosiy yozuv (145 x 22 mm):
+  // Balandlik (22 mm): yuqoridan 7 mm + 7 mm + 8 mm = 22 mm
+  // Kenglik (145 mm):
+  //   Chap qism (70 mm): 25 mm | 30 mm | 15 mm (yuqori 2 qatorda), pastki 8 mm qatorda 70 mm birlashgan ("157-maktab 8-«A» sinf")
+  //   O'ng qism (75 mm): yuqori 14 mm (7+7) birlashgan (Chizma nomi), pastki 8 mm qatorda: 35 mm | 20 mm | 20 mm ("Qogʻoz" / "1:1" / "№1")
+  function drawCornerStamp(g, s) {
+    var sx0 = FX1 - 145; // 147 mm
+    var sy0 = FY1 - 22;  // 183 mm
+
+    var r1 = sy0 + 7;    // 190 mm
+    var r2 = sy0 + 14;   // 197 mm
+
+    var c25 = sx0 + 25;  // 172 mm
+    var c55 = sx0 + 55;  // 202 mm
+    var c70 = sx0 + 70;  // 217 mm
+    var c105 = sx0 + 105; // 252 mm (70 + 35 = 105 mm)
+    var c125 = sx0 + 125; // 272 mm (105 + 20 = 125 mm; 125 + 20 = 145 mm)
+
+    // Tashqi ramka (asosiy yo'g'on chiziq)
+    g.strokeStyle = "#18202c";
+    g.lineWidth = 3.0;
+    g.strokeRect(sx0 * s, sy0 * s, 145 * s, 22 * s);
+
+    // Asosiy ajratuvchi chiziqlar (yo'g'on chiziqlar)
+    g.lineWidth = 2.6;
+    g.beginPath();
+    // Chap 70 mm qismda 1-gorizontal chiziq (y = sy0 + 7)
+    g.moveTo(sx0 * s, r1 * s); g.lineTo(c70 * s, r1 * s);
+    // Butun 145 mm bo'ylab 2-gorizontal chiziq (y = sy0 + 14)
+    g.moveTo(sx0 * s, r2 * s); g.lineTo(FX1 * s, r2 * s);
+
+    // Yuqori 14 mm qismdagi vertikal chiziqlar (25, 30, 15 mm)
+    g.moveTo(c25 * s, sy0 * s); g.lineTo(c25 * s, r2 * s);
+    g.moveTo(c55 * s, sy0 * s); g.lineTo(c55 * s, r2 * s);
+    // 70 mm markaziy vertikal chiziq (to'liq 22 mm balandlikda)
+    g.moveTo(c70 * s, sy0 * s); g.lineTo(c70 * s, FY1 * s);
+
+    // Pastki 8 mm qismning o'ng 75 mm qismidagi vertikal chiziqlar (35, 20, 20 mm)
+    g.moveTo(c105 * s, r2 * s); g.lineTo(c105 * s, FY1 * s);
+    g.moveTo(c125 * s, r2 * s); g.lineTo(c125 * s, FY1 * s);
+    g.stroke();
+
+    // Yozuvlar (kursiv chizmachilik shriftiga yaqin uslubda)
+    g.fillStyle = "#18202c";
+    g.textBaseline = "middle";
+    g.textAlign = "center";
+
+    // 1-qator (y = sy0 + 3.5 mm)
+    g.font = "italic 600 13.5px 'Times New Roman', Georgia, serif";
+    g.fillText("Chizdi", (sx0 + 12.5) * s, (sy0 + 3.6) * s);
+    g.fillText("Obidov Q.", (c25 + 15) * s, (sy0 + 3.6) * s);
+    g.font = "italic 600 12px 'Times New Roman', Georgia, serif";
+    g.fillText("10·X·26", (c55 + 7.5) * s, (sy0 + 3.6) * s);
+
+    // 2-qator (y = sy0 + 10.5 mm)
+    g.font = "italic 600 13.5px 'Times New Roman', Georgia, serif";
+    g.fillText("Tekshirdi", (sx0 + 12.5) * s, (sy0 + 10.6) * s);
+    g.fillText("Ikromov R.", (c25 + 15) * s, (sy0 + 10.6) * s);
+    g.font = "italic 600 12px 'Times New Roman', Georgia, serif";
+    g.fillText("10·X·26", (c55 + 7.5) * s, (sy0 + 10.6) * s);
+
+    // 3-qator chap katak (70 x 8 mm): Maktab va sinf
+    g.font = "italic 600 14px 'Times New Roman', Georgia, serif";
+    g.fillText("157-maktab 8-«A» sinf", (sx0 + 35) * s, (sy0 + 18.2) * s);
+
+    // O'ng yuqori katak (75 x 14 mm): Chizma nomi
+    g.font = "700 16.5px system-ui, Arial, sans-serif";
+    g.fillText("CHIZMANI TAXT QILISH", (c70 + 37.5) * s, (sy0 + 7.2) * s);
+
+    // 3-qator o'ng kataklar (35 mm | 20 mm | 20 mm)
+    g.font = "italic 600 14px 'Times New Roman', Georgia, serif";
+    g.fillText("Qogʻoz", (c70 + 17.5) * s, (sy0 + 18.2) * s);
+    g.fillText("1:1", (c105 + 10) * s, (sy0 + 18.2) * s);
+    g.fillText("№1", (c125 + 10) * s, (sy0 + 18.2) * s);
+
+    g.textBaseline = "alphabetic";
+  }
+
+  function drawPaperSheet(g, s) {
+    g.fillStyle = "#fcf9f0";
+    g.fillRect(0, 0, VW * s, VH * s);
+
+    var fFrame = Math.min(1, T / OPS[0].dur);
+    if (fFrame <= 0) return;
+
+    g.save();
+    g.strokeStyle = "#18202c";
+    g.lineWidth = 3.0;
+    g.setLineDash([]);
+
+    var perim = 2 * ((FX1 - FX0) + (FY1 - FY0));
+    var rem = perim * Math.min(1, fFrame * 1.4);
+    var pts = [[FX0, FY0], [FX1, FY0], [FX1, FY1], [FX0, FY1], [FX0, FY0]];
+    g.beginPath();
+    g.moveTo(pts[0][0] * s, pts[0][1] * s);
+    for (var i = 0; i < 4 && rem > 0; i++) {
+      var seg = Math.hypot(pts[i + 1][0] - pts[i][0], pts[i + 1][1] - pts[i][1]);
+      var t = Math.min(1, rem / seg);
+      var p = lerp(pts[i], pts[i + 1], t);
+      g.lineTo(p[0] * s, p[1] * s);
+      rem -= seg;
+    }
+    g.stroke();
+
+    if (fFrame > 0.4) {
+      g.globalAlpha = Math.min(1, (fFrame - 0.4) / 0.6);
+      drawCornerStamp(g, s);
+    }
+    g.restore();
+  }
+
+  function setLineStyle(g, st, s) {
+    g.setLineDash([]);
+    g.lineCap = "round";
+    if (st === "thick") {
+      g.strokeStyle = "#141820";
+      g.lineWidth = 3.8;
+    } else if (st === "axis") {
+      g.strokeStyle = "#526075";
+      g.lineWidth = 1.6;
+      g.setLineDash([7 * s, 1.8 * s, 1 * s, 1.8 * s]);
+      g.lineCap = "butt";
+    } else if (st === "dim") {
+      g.strokeStyle = "#1b2432";
+      g.lineWidth = 1.5;
+    } else {
+      g.strokeStyle = "#6c7a8e";
+      g.lineWidth = 1.6;
+    }
+  }
+
+  function drawArrow(g, s, p, u) {
+    g.fillStyle = "#141820";
+    g.beginPath();
+    g.moveTo(p[0] * s, p[1] * s);
+    g.lineTo((p[0] + u[0] * 3.8 - u[1] * 1.0) * s, (p[1] + u[1] * 3.8 + u[0] * 1.0) * s);
+    g.lineTo((p[0] + u[0] * 3.8 + u[1] * 1.0) * s, (p[1] + u[1] * 3.8 - u[0] * 1.0) * s);
+    g.closePath();
+    g.fill();
+  }
+
+  function drawPencil(g, s, p) {
+    g.save();
+    g.translate(p[0] * s, p[1] * s);
+    g.rotate(-0.65);
+    g.fillStyle = "#e6a43b";
+    g.strokeStyle = "#7a5210";
+    g.lineWidth = 1.6;
+    g.beginPath();
+    g.moveTo(0, 0);
+    g.lineTo(6 * s, -2.5 * s);
+    g.lineTo(34 * s, -2.5 * s);
+    g.lineTo(34 * s, 2.5 * s);
+    g.lineTo(6 * s, 2.5 * s);
+    g.closePath();
+    g.fill();
+    g.stroke();
+    g.fillStyle = "#222";
+    g.beginPath();
+    g.moveTo(0, 0);
+    g.lineTo(2.5 * s, -1.1 * s);
+    g.lineTo(2.5 * s, 1.1 * s);
+    g.closePath();
+    g.fill();
+    g.restore();
+  }
+
+  function drawRuler(g, s, a, b) {
+    var ang = Math.atan2(b[1] - a[1], b[0] - a[0]);
+    var len = Math.hypot(b[0] - a[0], b[1] - a[1]);
+    g.save();
+    g.translate(a[0] * s, a[1] * s);
+    g.rotate(ang);
+    g.fillStyle = "rgba(242, 185, 65, 0.30)";
+    g.strokeStyle = "rgba(155, 102, 12, 0.85)";
+    g.lineWidth = 1.5;
+    g.fillRect(-4 * s, 0.8 * s, (len + 8) * s, 7 * s);
+    g.strokeRect(-4 * s, 0.8 * s, (len + 8) * s, 7 * s);
+    for (var m = 0; m <= len + 4; m += 2) {
+      g.beginPath();
+      g.moveTo(m * s, 0.8 * s);
+      g.lineTo(m * s, (m % 10 === 0 ? 3.5 : 2.2) * s);
+      g.stroke();
+    }
+    g.restore();
+  }
+
+  function drawCompass(g, s, c, r, ang) {
+    var p = [c[0] + r * Math.cos(ang), c[1] + r * Math.sin(ang)];
+    var top = [(c[0] + p[0]) / 2, Math.min(c[1], p[1]) - 22];
+    g.save();
+    g.strokeStyle = "#4c5b73";
+    g.lineWidth = 4.0;
+    g.lineCap = "round";
+    g.beginPath();
+    g.moveTo(c[0] * s, c[1] * s);
+    g.lineTo(top[0] * s, top[1] * s);
+    g.lineTo(p[0] * s, p[1] * s);
+    g.stroke();
+    g.fillStyle = "#c2352e";
+    g.beginPath();
+    g.arc(top[0] * s, top[1] * s, 6, 0, Math.PI * 2);
+    g.fill();
+    g.restore();
+  }
+
+  function drawEraser(g, s, f) {
+    var path = [
+      [x0 - 5, y0], [x0, y0 - 5], [x1, y0 - 5], [x1 + 5, y0],
+      [x1 + 5, y1], [x1, y1 + 5], [x0, y1 + 5], [x0 - 5, y1]
+    ];
+    var n = path.length - 1;
+    var q = f * n;
+    var i = Math.min(n - 1, Math.floor(q));
+    var p = lerp(path[i], path[i + 1], q - i);
+    g.save();
+    g.translate(p[0] * s, p[1] * s + Math.sin(f * 45) * 3.5);
+    g.rotate(-0.35);
+    g.fillStyle = "#f48fb1";
+    g.strokeStyle = "#ad1457";
+    g.lineWidth = 1.8;
+    drawRoundRect(g, -20, -10, 21, 20, 4);
+    g.fill();
+    g.stroke();
+    g.fillStyle = "#2196f3";
+    g.strokeStyle = "#0d47a1";
+    drawRoundRect(g, 1, -10, 19, 20, 4);
+    g.fill();
+    g.stroke();
+    g.restore();
+  }
+
+  var T = 0;
+  var lastNow = Date.now();
+
+  function render() {
+    var s = cv.width / VW;
+    drawPaperSheet(ctx, s);
+
+    var eraseOp = OPS[15];
+    var erProg = Math.max(0, Math.min(1, (T - eraseOp.t0) / eraseOp.dur));
+    var activeTool = null;
+
+    for (var i = 0; i < OPS.length; i++) {
+      var op = OPS[i];
+      var f = Math.max(0, Math.min(1, (T - op.t0) / op.dur));
+      if (f <= 0) break;
+
+      var isHelper = (op.st === 0 && op.style === "thin");
+      var alpha = isHelper ? (1 - erProg) : 1;
+      if (alpha <= 0 && op.k !== "erase") continue;
+
+      ctx.save();
+      ctx.globalAlpha = alpha;
+
+      if (op.k === "line") {
+        setLineStyle(ctx, op.style, s);
+        var curEnd = lerp(op.a, op.b, f);
+        ctx.beginPath();
+        ctx.moveTo(op.a[0] * s, op.a[1] * s);
+        ctx.lineTo(curEnd[0] * s, curEnd[1] * s);
+        ctx.stroke();
+        if (f < 1) activeTool = { k: "line", a: op.a, b: op.b, p: curEnd };
+      } else if (op.k === "arc") {
+        setLineStyle(ctx, op.style, s);
+        var angEnd = -Math.PI / 2 + Math.PI * 2 * f;
+        ctx.beginPath();
+        ctx.arc(op.c[0] * s, op.c[1] * s, op.r * s, -Math.PI / 2, angEnd);
+        ctx.stroke();
+        if (f < 1) activeTool = { k: "arc", c: op.c, r: op.r, ang: angEnd };
+      } else if (op.k === "marks") {
+        var fadeOut = T > OPS[7].t0 + OPS[7].dur ? Math.max(0, 1 - (T - (OPS[7].t0 + OPS[7].dur)) / 0.8) : 1;
+        if (fadeOut > 0) {
+          ctx.globalAlpha = fadeOut;
+          ctx.fillStyle = "#1b56b3";
+          var mPts = [[x0, CY], [x1, CY], [CX, y0], [CX, y1]];
+          for (var m = 0; m < mPts.length; m++) {
+            ctx.beginPath();
+            ctx.arc(mPts[m][0] * s, mPts[m][1] * s, 5.2, 0, Math.PI * 2);
+            ctx.fill();
+          }
+          ctx.font = "700 20px system-ui, Arial, sans-serif";
+          ctx.textAlign = "center";
+          ctx.fillText("20", ((CX + x0) / 2) * s, (CY - 2.5) * s);
+          ctx.fillText("20", ((CX + x1) / 2) * s, (CY - 2.5) * s);
+          ctx.fillText("20", (CX + 5) * s, ((CY + y0) / 2 + 1.5) * s);
+          ctx.fillText("20", (CX + 5) * s, ((CY + y1) / 2 + 1.5) * s);
+        }
+      } else if (op.k === "rad") {
+        var fadeOutR = T > OPS[9].t0 + OPS[9].dur ? Math.max(0, 1 - (T - (OPS[9].t0 + OPS[9].dur)) / 0.8) : 1;
+        if (fadeOutR > 0) {
+          ctx.globalAlpha = fadeOutR;
+          var e = [CX + RAD * 0.7071, CY - RAD * 0.7071];
+          ctx.strokeStyle = "#1b56b3";
+          ctx.lineWidth = 2.2;
+          ctx.beginPath();
+          ctx.moveTo(CX * s, CY * s);
+          ctx.lineTo(e[0] * s, e[1] * s);
+          ctx.stroke();
+          ctx.fillStyle = "#1b56b3";
+          ctx.font = "700 20px system-ui, Arial, sans-serif";
+          ctx.fillText("R12", (e[0] + 5) * s, (e[1] - 1.5) * s);
+        }
+      } else if (op.k === "erase" && f < 1) {
+        activeTool = { k: "erase", f: f };
+      } else if (op.k === "dim_sq") {
+        ctx.globalAlpha = Math.min(1, f * 2);
+        drawArrow(ctx, s, [x0, y1 + 12], [1, 0]);
+        drawArrow(ctx, s, [x1, y1 + 12], [-1, 0]);
+        ctx.fillStyle = "#141820";
+        ctx.font = "italic 700 24px system-ui, Arial, sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText("□40", CX * s, (y1 + 9.5) * s);
+      } else if (op.k === "dim_dia") {
+        var d = RAD * 0.7071;
+        var pStart = [CX - d, CY + d];
+        var pCorner = [CX + d + 14, CY - d - 14];
+        var pShelf = [CX + d + 30, CY - d - 14];
+        setLineStyle(ctx, "dim", s);
+        var f1 = Math.min(1, f * 2);
+        var cur1 = lerp(pStart, pCorner, f1);
+        ctx.beginPath();
+        ctx.moveTo(pStart[0] * s, pStart[1] * s);
+        ctx.lineTo(cur1[0] * s, cur1[1] * s);
+        if (f > 0.5) {
+          var f2 = (f - 0.5) * 2;
+          var cur2 = lerp(pCorner, pShelf, f2);
+          ctx.lineTo(cur2[0] * s, cur2[1] * s);
+        }
+        ctx.stroke();
+        if (f > 0.75) {
+          drawArrow(ctx, s, [CX - d, CY + d], [-0.7071, 0.7071]);
+          drawArrow(ctx, s, [CX + d, CY - d], [0.7071, -0.7071]);
+          ctx.fillStyle = "#141820";
+          ctx.font = "italic 700 24px system-ui, Arial, sans-serif";
+          ctx.textAlign = "center";
+          ctx.fillText("Ø24", (CX + d + 22) * s, (CY - d - 16) * s);
+        }
+      }
+      ctx.restore();
+    }
+
+    if (activeTool) {
+      if (activeTool.k === "line") {
+        drawRuler(ctx, s, activeTool.a, activeTool.b);
+        drawPencil(ctx, s, activeTool.p);
+      } else if (activeTool.k === "arc") {
+        drawCompass(ctx, s, activeTool.c, activeTool.r, activeTool.ang);
+      } else if (activeTool.k === "erase") {
+        drawEraser(ctx, s, activeTool.f);
+      }
+    }
+
+    var curOp = OPS[OPS.length - 1];
+    for (var j = 0; j < OPS.length; j++) {
+      if (T >= OPS[j].t0 && T < OPS[j].t0 + OPS[j].dur) {
+        curOp = OPS[j];
+        break;
+      }
+    }
+    captionEl.textContent = curOp.cap;
+
+    var stageNames = [
+      "1-bosqich: Ingichka chiziqlar",
+      "2-bosqich: Bostirib chizish",
+      "3-bosqich: Oʻlchamlarni qoʻyish"
+    ];
+    stageBadge.textContent = stageNames[curOp.st];
+
+    for (var k = 0; k < CHECKLIST.length; k++) {
+      var el = document.getElementById("step-" + k);
+      if (k === curOp.step && T < totalDur - 1.5) {
+        el.className = "step-item active";
+      } else if (k < curOp.step || T >= totalDur - 1.5) {
+        el.className = "step-item done";
+      } else {
+        el.className = "step-item";
+      }
+    }
+
+    function fmt(sec) {
+      var m = Math.floor(sec / 60);
+      var sc = Math.floor(sec % 60);
+      return m + ":" + (sc < 10 ? "0" : "") + sc;
+    }
+    timerEl.textContent = fmt(Math.min(T, totalDur)) + " / " + fmt(totalDur);
+    progressEl.style.width = Math.min(100, (T / totalDur) * 100) + "%";
+  }
+
+  function tick() {
+    var now = Date.now();
+    var dt = Math.min(0.06, (now - lastNow) / 1000);
+    lastNow = now;
+    T += dt;
+    if (T > totalDur + 2.0) T = 0;
+    render();
+    requestAnimationFrame(tick);
+  }
+
+  render();
+  requestAnimationFrame(tick);
+});
+</script>
+</body>
+</html>
